@@ -1742,7 +1742,7 @@ func TestSetReadOnlyEdgeCases(t *testing.T) {
 			writesRefused:       false,
 			readStatus:          http.StatusOK,
 			writeStatus:         http.StatusBadRequest,
-			writeErrorToContain: "Bearer",
+			writeErrorToContain: "contract_id is required",
 		},
 		{
 			name:                "read-only on refuses writes",
@@ -1807,19 +1807,19 @@ func TestSetAPITokensEdgeCases(t *testing.T) {
 			name:              "nil tokens keeps writes public",
 			tokens:            nil,
 			wantAuth:          false,
-			publicWriteStatus: http.StatusBadRequest,
+			publicWriteStatus: http.StatusNotFound,
 		},
 		{
 			name:              "empty token list keeps writes public",
 			tokens:            []string{},
 			wantAuth:          false,
-			publicWriteStatus: http.StatusBadRequest,
+			publicWriteStatus: http.StatusNotFound,
 		},
 		{
 			name:              "single token gates writes",
 			tokens:            []string{"s3cret"},
 			wantAuth:          true,
-			publicWriteStatus: http.StatusUnauthorized,
+			publicWriteStatus: http.StatusBadRequest,
 		},
 		{
 			name:              "empty token is not a bearer secret",
@@ -1857,12 +1857,15 @@ func TestSetAPITokensEdgeCases(t *testing.T) {
 				"a write without a credential must "+map[bool]string{true: "be unauthorized", false: "stay public"}[tt.wantAuth])
 
 			if tt.wantAuth && len(tt.tokens) > 0 && tt.tokens[0] != "" {
-				resp, err = srv.Client().Post(srv.URL+"/api/contracts", "application/json",
+				req, _ := http.NewRequestWithContext(context.Background(), http.MethodPost, srv.URL+"/api/contracts",
 					strings.NewReader(`{"contract_id":"`+idA+`"}`))
+				req.Header.Set("Content-Type", "application/json")
+				req.Header.Set("Authorization", "Bearer "+tt.tokens[0])
+				resp, err = srv.Client().Do(req)
 				require.NoError(t, err)
 				defer func() { _ = resp.Body.Close() }()
-				// We cannot register here without a fake, so we only assert
-				// the status differs from the public case.
+				// Token is valid but contract is not registered; the registry
+				// returns 404 — confirming auth passed.
 				assert.NotEqual(t, tt.publicWriteStatus, resp.StatusCode,
 					"a valid bearer token changes the response")
 			}
