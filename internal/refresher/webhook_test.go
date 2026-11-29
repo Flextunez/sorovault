@@ -388,12 +388,12 @@ func ExampleNewWebhook() {
 	}
 
 	change := refresher.Change{
-		ContractID:  "CDZZXVGUCLBUTE3WDD6TF2NXPTBPOYTVPPBBIZMSPVIQLUG226XJ4PAN",
-		Network:     "testnet",
-		OldWasmHash: "abc123",
-		NewWasmHash: "def456",
+		ContractID:   "CDZZXVGUCLBUTE3WDD6TF2NXPTBPOYTVPPBBIZMSPVIQLUG226XJ4PAN",
+		Network:      "testnet",
+		OldWasmHash:  "abc123",
+		NewWasmHash:  "def456",
 		InterfaceURL: "/api/contracts/CDZZXVGUCLBUTE3WDD6TF2NXPTBPOYTVPPBBIZMSPVIQLUG226XJ4PAN?network=testnet",
-		ChangedAt: time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC),
+		ChangedAt:    time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC),
 	}
 
 	err = webhook.Notify(context.Background(), change)

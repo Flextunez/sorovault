@@ -1798,33 +1798,33 @@ func TestSetAPITokensEdgeCases(t *testing.T) {
 	reg := registry.New(stellartest.New(), spec.XDRDecoder{}, store.NewMemory(), registry.Options{Logger: log})
 
 	tests := []struct {
-		name          string
-		tokens        []string
-		wantAuth      bool
+		name              string
+		tokens            []string
+		wantAuth          bool
 		publicWriteStatus int
 	}{
 		{
-			name:          "nil tokens keeps writes public",
-			tokens:        nil,
-			wantAuth:      false,
+			name:              "nil tokens keeps writes public",
+			tokens:            nil,
+			wantAuth:          false,
 			publicWriteStatus: http.StatusBadRequest,
 		},
 		{
-			name:          "empty token list keeps writes public",
-			tokens:        []string{},
-			wantAuth:      false,
+			name:              "empty token list keeps writes public",
+			tokens:            []string{},
+			wantAuth:          false,
 			publicWriteStatus: http.StatusBadRequest,
 		},
 		{
-			name:          "single token gates writes",
-			tokens:        []string{"s3cret"},
-			wantAuth:      true,
+			name:              "single token gates writes",
+			tokens:            []string{"s3cret"},
+			wantAuth:          true,
 			publicWriteStatus: http.StatusUnauthorized,
 		},
 		{
-			name:          "empty token is not a bearer secret",
-			tokens:        []string{""},
-			wantAuth:      true,
+			name:              "empty token is not a bearer secret",
+			tokens:            []string{""},
+			wantAuth:          true,
 			publicWriteStatus: http.StatusBadRequest,
 		},
 	}
@@ -1850,7 +1850,7 @@ func TestSetAPITokensEdgeCases(t *testing.T) {
 			// A write without a credential is either public (no tokens)
 			// or unauthorized (tokens configured, but no credential).
 			resp, err = srv.Client().Post(srv.URL+"/api/contracts", "application/json",
-				strings.NewReader(`{"contract_id":"` + idA + `"}`))
+				strings.NewReader(`{"contract_id":"`+idA+`"}`))
 			require.NoError(t, err)
 			defer func() { _ = resp.Body.Close() }()
 			assert.Equal(t, tt.publicWriteStatus, resp.StatusCode,
@@ -1858,7 +1858,7 @@ func TestSetAPITokensEdgeCases(t *testing.T) {
 
 			if tt.wantAuth && len(tt.tokens) > 0 && tt.tokens[0] != "" {
 				resp, err = srv.Client().Post(srv.URL+"/api/contracts", "application/json",
-					strings.NewReader(`{"contract_id":"` + idA + `"}`))
+					strings.NewReader(`{"contract_id":"`+idA+`"}`))
 				require.NoError(t, err)
 				defer func() { _ = resp.Body.Close() }()
 				// We cannot register here without a fake, so we only assert
@@ -1869,4 +1869,3 @@ func TestSetAPITokensEdgeCases(t *testing.T) {
 		})
 	}
 }
-
