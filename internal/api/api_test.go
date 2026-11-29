@@ -1725,8 +1725,6 @@ func TestSetReadOnlyEdgeCases(t *testing.T) {
 	t.Parallel()
 
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	reg := registry.New(stellartest.New(), spec.XDRDecoder{}, store.NewMemory(), registry.Options{Logger: log})
-	s := api.NewServer(reg, log)
 
 	tests := []struct {
 		name                string
@@ -1758,6 +1756,8 @@ func TestSetReadOnlyEdgeCases(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
+			reg := registry.New(stellartest.New(), spec.XDRDecoder{}, store.NewMemory(), registry.Options{Logger: log})
+			s := api.NewServer(reg, log)
 			s.SetReadOnly(tt.toggle)
 			r := chi.NewRouter()
 			r.Mount("/api", s.Routes())
